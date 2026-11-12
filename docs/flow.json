@@ -1,0 +1,777 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "PrismBin",
+  "category": "binning",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/clustering.hpp",
+      "src/fasta_depth.hpp",
+      "src/inflate.hpp",
+      "src/knn_graph.hpp",
+      "src/main.cpp",
+      "src/whitening.hpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA",
+      "read": true
+    },
+    {
+      "id": "depth",
+      "label": "Depth table",
+      "format": "means, variances",
+      "read": true
+    },
+    {
+      "id": "bams",
+      "label": "BAM manifest",
+      "format": "BAM paths or -",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "assignments",
+      "label": "Bin labels",
+      "format": "TSV: contig and bin"
+    }
+  ],
+  "stages": [
+    {
+      "id": "encode",
+      "title": "Encode sequence composition",
+      "detail": "Build 283 features: 136 canonical four-mer frequencies, two- and four-mer residuals, and GC; sample windows.",
+      "methods": [
+        "composition_features/kmer_profile/tetranucleotide",
+        "composition_features/kmer_profile/multi_k",
+        "composition_features/composition_summary/gc_content"
+      ],
+      "condition": null,
+      "reads": [
+        "contigs"
+      ],
+      "evidence": [
+        {
+          "file": "src/fasta_depth.hpp",
+          "lines": [
+            20,
+            23
+          ],
+          "snippet": "static constexpr int D_RAW = D_K4 + D_K4 + D_K2 + 1;"
+        },
+        {
+          "file": "src/fasta_depth.hpp",
+          "lines": [
+            174,
+            222
+          ],
+          "snippet": "out_feat[m] = static_cast<float>(std::sqrt(p));"
+        },
+        {
+          "file": "src/fasta_depth.hpp",
+          "lines": [
+            207,
+            222
+          ],
+          "snippet": "out_feat[D_K4 + m] = static_cast<float>(scale * (std::sqrt(p4s[x]) - std::sqrt(exp4)));"
+        },
+        {
+          "file": "src/fasta_depth.hpp",
+          "lines": [
+            214,
+            222
+          ],
+          "snippet": "out_feat[2 * D_K4 + D_K2] = static_cast<float>(std::sqrt(gc_p));"
+        },
+        {
+          "file": "src/fasta_depth.hpp",
+          "lines": [
+            413,
+            437
+          ],
+          "snippet": "vec[old_sz + d] = static_cast<float>((f_cur[d] - f_prev[d]) * INV_SQRT2);"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "links",
+      "title": "Collect physical links",
+      "detail": "Match 29–180 bp contig ends; read depths and manifest; count end pairs with MAPQ ≥20 if BAMs exist.",
+      "methods": [
+        "auxiliary_evidence/sequence_overlap/end_overlap_links"
+      ],
+      "condition": null,
+      "reads": [
+        "depth",
+        "bams"
+      ],
+      "evidence": [
+        {
+          "file": "src/fasta_depth.hpp",
+          "lines": [
+            452,
+            454
+          ],
+          "snippet": "constexpr uint32_t OV_MIN = 29;"
+        },
+        {
+          "file": "src/fasta_depth.hpp",
+          "lines": [
+            547,
+            555
+          ],
+          "snippet": "std::memcmp(suf.data() + p + 25, pre2.data() + 25, ov_len - 25) == 0)"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            37,
+            47
+          ],
+          "snippet": "if (!prismbin::load_depth_tsv(depth_path, data)) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            42,
+            47
+          ],
+          "snippet": "std::vector<std::string> bam_paths = prismbin::parse_bam_manifest(bams_arg);"
+        },
+        {
+          "file": "src/inflate.hpp",
+          "lines": [
+            628,
+            629
+          ],
+          "snippet": "constexpr uint8_t MIN_MAPQ = 20;"
+        },
+        {
+          "file": "src/inflate.hpp",
+          "lines": [
+            789,
+            816
+          ],
+          "snippet": "mapq >= MIN_MAPQ && (flag & 0x90Cu) == 0 &&"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "covariance",
+      "title": "Estimate sequence noise",
+      "detail": "Fit and regularise covariance of adjacent 5 kb window differences.",
+      "methods": [
+        "noise_model/composition_uncertainty/within_contig_covariance"
+      ],
+      "condition": "If ≥25 pairs",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            216,
+            250
+          ],
+          "snippet": "if (data.n_win5k_diffs >= 25) {"
+        },
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            242,
+            251
+          ],
+          "snippet": "Sigma_W[r * D_RAW + c] /= data.n_win5k_diffs;"
+        },
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            250,
+            251
+          ],
+          "snippet": "double reg = std::max(1e-8, 2e-4 * trace_W / D_RAW);"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "coverage",
+      "title": "Encode sample depth",
+      "detail": "Use raw mean depths; add square-root profiles if ≥2 samples.",
+      "methods": [
+        "coverage_features/absolute_depth/raw_mean",
+        "coverage_features/relative_profile/normalised_profile"
+      ],
+      "condition": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/knn_graph.hpp",
+          "lines": [
+            40,
+            46
+          ],
+          "snippet": "double m = d.sample_mean[static_cast<size_t>(i) * S + s];"
+        },
+        {
+          "file": "src/knn_graph.hpp",
+          "lines": [
+            48,
+            57
+          ],
+          "snippet": "sqrt_prof[static_cast<size_t>(i) * S + s] = static_cast<float>(std::sqrt(ps));"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "project",
+      "title": "Whiten and project",
+      "detail": "With ≥25 window pairs, whiten and retain 8–72 weighted axes.",
+      "methods": [
+        "composition_features/linear_transform/discriminant_projection"
+      ],
+      "condition": "If ≥25",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            216,
+            216
+          ],
+          "snippet": "if (data.n_win5k_diffs >= 25) {"
+        },
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            300,
+            324
+          ],
+          "snippet": "keep = std::max(8, std::min(MAX_DIM, keep));"
+        },
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            313,
+            324
+          ],
+          "snippet": "model.proj_mat[static_cast<size_t>(r) * keep + k] = acc * snr_weight;"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "pca",
+      "title": "Use PCA fallback",
+      "detail": "With <25 pairs, use 28 axes of length-weighted total covariance.",
+      "methods": [
+        "composition_features/linear_transform/pca"
+      ],
+      "condition": "If <25",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            329,
+            342
+          ],
+          "snippet": "jacobi_eigen_symmetric(D_RAW, S_copy, lam, U);"
+        },
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            329,
+            342
+          ],
+          "snippet": "model.proj_mat[static_cast<size_t>(r) * keep + k] = U[r * D_RAW + k];"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "variance",
+      "title": "Calibrate feature uncertainty",
+      "detail": "Fit length-based composition noise from window pairs, with defaults; add depth sampling error and floors.",
+      "methods": [
+        "noise_model/composition_uncertainty/length_dependent_variance",
+        "noise_model/depth_uncertainty/sampling_error_of_mean"
+      ],
+      "condition": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            364,
+            384
+          ],
+          "snippet": "if (n_pairs < 12) continue;"
+        },
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            387,
+            410
+          ],
+          "snippet": "double a1 = (m * sxy - sx * sy) / denom;"
+        },
+        {
+          "file": "src/whitening.hpp",
+          "lines": [
+            115,
+            117
+          ],
+          "snippet": "return var_a1 / Lc + var_a0;"
+        },
+        {
+          "file": "src/knn_graph.hpp",
+          "lines": [
+            40,
+            46
+          ],
+          "snippet": "static_cast<float>(v / (Leff / 150.0) + (0.07 * m) * (0.07 * m) + 0.02);"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "graph",
+      "title": "Build the seed graph",
+      "detail": "Seeds ≥2 kb (1 kb/500 bp fallback); 36 noise-weighted neighbours, Jaccard weighting and physical links.",
+      "methods": [
+        "distance/noise_normalised_statistic/variance_weighted_sum",
+        "graph_construction/similarity_graph/knn_graph"
+      ],
+      "condition": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            466,
+            482
+          ],
+          "snippet": "seed_min_len = (bp_ge_1000 * 2 >= data.total_bp) ? 1000 : 500;"
+        },
+        {
+          "file": "src/knn_graph.hpp",
+          "lines": [
+            186,
+            188
+          ],
+          "snippet": "const int K_nn = std::min<int>(36, static_cast<int>(Ns) - 1);"
+        },
+        {
+          "file": "src/knn_graph.hpp",
+          "lines": [
+            335,
+            344
+          ],
+          "snippet": "double d2_comb = (d2_comp + w_cov_multi * d2_cov) / (1.0 + w_cov_multi);"
+        },
+        {
+          "file": "src/knn_graph.hpp",
+          "lines": [
+            425,
+            444
+          ],
+          "snippet": "float factor = (is_mutual ? 1.0f : 0.38f) * (0.45f + 1.15f * jacc);"
+        },
+        {
+          "file": "src/knn_graph.hpp",
+          "lines": [
+            475,
+            490
+          ],
+          "snippet": "edge_map[key] += phys_w;"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "communities",
+      "title": "Find graph communities",
+      "detail": "Optimise modularity by local moves, connectivity refinement and aggregation, for up to 12 levels.",
+      "methods": [
+        "clustering_core/graph_community_detection/modularity_optimisation"
+      ],
+      "condition": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            69,
+            86
+          ],
+          "snippet": "for (int level = 0; level < 12; ++level) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            103,
+            105
+          ],
+          "snippet": "double base_loss = w_old - rho * ku * vol_old_excl;"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            195,
+            217
+          ],
+          "snippet": "double g = sub_nbr_w[cand_rc] - rho_ref * ku * sub_vol[cand_rc];"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            289,
+            289
+          ],
+          "snippet": "cur_g = build_csr_from_edges(next_ref_id, agg_edges);"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "merge",
+      "title": "Merge compatible groups",
+      "detail": "Gate graph-linked merges by pooled composition and depth for 10 rounds; consolidate mutual best pairs for 5.",
+      "methods": [
+        "refinement/merge/rule_threshold_merge",
+        "auxiliary_evidence/read_pair_links/soft_link_evidence",
+        "noise_model/composition_uncertainty/length_dependent_variance"
+      ],
+      "condition": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            399,
+            402
+          ],
+          "snippet": "d2_psi = sum_psi / denom_psi;"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            513,
+            513
+          ],
+          "snippet": "for (int merge_round = 0; merge_round < 10; ++merge_round) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            530,
+            560
+          ],
+          "snippet": "cross_phys[key] += ph.link_strength;"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            576,
+            585
+          ],
+          "snippet": "} else if (phys >= 6.0 && cond >= 0.05 && d2_psi < 3.0 && d2_cov < 2.8 && d2_prof < 2.4) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            636,
+            636
+          ],
+          "snippet": "for (int cons_round = 0; cons_round < 5; ++cons_round) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            703,
+            715
+          ],
+          "snippet": "if (best_partner[ib] != static_cast<int32_t>(ia)) continue;"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "split",
+      "title": "Test large bins for splits",
+      "detail": "At ≥750 kb and ≥6 contigs, test joint, half-sequence then depth two-means; require separation and graph gates.",
+      "methods": [
+        "coverage_features/absolute_depth/log_mean",
+        "refinement/split/graph_bipartition"
+      ],
+      "condition": "If big",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            980,
+            990
+          ],
+          "snippet": "if (clusters[ci].active && clusters[ci].total_bp >= 750000 && clusters[ci].members.size() >= 6) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1006,
+            1012
+          ],
+          "snippet": "F[i * Df + K] = 1.3 * std::log1p(data.total_depth[cid]);"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1006,
+            1012
+          ],
+          "snippet": "F[i * Df + K + s] = 1.15 * std::log1p(data.sample_mean[static_cast<size_t>(cid) * S + s]);"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1027,
+            1039
+          ],
+          "snippet": "if (run_pca_2means(mem, F, W_len, Df, 320000, sA, sB)) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1049,
+            1056
+          ],
+          "snippet": "if (propose_psi_split(mem, pA, pB)) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1066,
+            1088
+          ],
+          "snippet": "if (!do_split && S >= 2 && clusters[ci].total_depth_mean >= 1.5) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1096,
+            1101
+          ],
+          "snippet": "if (clusters[new_idx].total_bp >= 750000) check_queue.push_back(new_idx);"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "vote",
+      "title": "Recruit by physical links",
+      "detail": "Keep ≥60 kb candidates, with fallback; recruit unassigned ≥1 kb contigs at ≥88 % link vote, with depth gates.",
+      "methods": [
+        "refinement/recruitment/neighbour_vote"
+      ],
+      "condition": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1105,
+            1115
+          ],
+          "snippet": "if (c.active && c.total_bp >= 60000) {"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1112,
+            1115
+          ],
+          "snippet": "if (c.active && !c.members.empty()) bins.push_back(std::move(c));"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1126,
+            1148
+          ],
+          "snippet": "if (contig_bin[u] >= 0 || data.lengths[u] < 1000) continue;"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1126,
+            1148
+          ],
+          "snippet": "if (best_b < 0 || best_w / tot_w < 0.88) continue;"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1152,
+            1165
+          ],
+          "snippet": "if (d2_prof > 6.5) ok = false;"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "recruit",
+      "title": "Assign remaining contigs",
+      "detail": "Score ≥1 kb contigs against bin centroids; require distance gates and a gap of 1.35 below 2 kb, else 0.95.",
+      "methods": [
+        "refinement/recruitment/centroid_assignment",
+        "noise_model/heuristic_size_adjustment/size_dependent_thresholds"
+      ],
+      "condition": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1192,
+            1195
+          ],
+          "snippet": "if (contig_bin[u] < 0 && data.lengths[u] >= 1000) unbinned.push_back(u);"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1270,
+            1272
+          ],
+          "snippet": "? ((dc + w_cov_rec * dcov) / (1.0 + w_cov_rec))"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1286,
+            1290
+          ],
+          "snippet": "double min_margin = (Lu < 2000) ? 1.35 : 0.95;"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1286,
+            1290
+          ],
+          "snippet": "if (d1 < max_allow && best_dcomp < 4.5 && (!best_act_cov || best_dcov < 4.8) && (d2 - d1) >= min_margin) {"
+        }
+      ],
+      "drops": null
+    },
+    {
+      "id": "output",
+      "title": "Filter bins and write labels",
+      "detail": "Filter by size (220 kb; lower below 800 kb) and coherence; keep the largest if none pass; write labels.",
+      "methods": [],
+      "condition": null,
+      "drops": "unassigned contigs; rejected bins",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1307,
+            1315
+          ],
+          "snippet": "min_bin_bp = std::max<uint64_t>(5000, data.total_bp / 25);"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1312,
+            1330
+          ],
+          "snippet": "return dcs[dcs.size() / 2] < 2.2;"
+        },
+        {
+          "file": "src/clustering.hpp",
+          "lines": [
+            1341,
+            1346
+          ],
+          "snippet": "keep_bin[best_b] = 1;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            86,
+            95
+          ],
+          "snippet": "out_buf.append(std::to_string(b + 1));"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "encode"
+    ],
+    [
+      "links"
+    ],
+    [
+      "covariance",
+      "coverage"
+    ],
+    [
+      "project",
+      "pca"
+    ],
+    [
+      "variance"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "communities"
+    ],
+    [
+      "merge"
+    ],
+    [
+      "split"
+    ],
+    [
+      "vote"
+    ],
+    [
+      "recruit"
+    ],
+    [
+      "output"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 8,
+      "last_row": 8,
+      "label": "Recheck halves; queue below 20,000"
+    },
+    {
+      "first_row": 9,
+      "last_row": 9,
+      "label": "Up to 2 rounds"
+    }
+  ],
+  "bypass": []
+}

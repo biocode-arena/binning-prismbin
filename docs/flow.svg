@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1671" viewBox="0 0 480 1671" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How PrismBin works</title>
+<desc id="figure-description">PrismBin, binning: 14 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1670" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">PrismBin</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">binning · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="1066" width="464" height="125" fill="#edf2f3" rx="6" data-loop="0"/>
+<rect x="8" y="1211" width="464" height="125" fill="#edf2f3" rx="6" data-loop="1"/>
+<path d="M240,225 V249" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,338 V350 H124 V362" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,338 V350 H356 V362" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,466 V490" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,466 V490" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,594 V606 H240 V618" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,594 V606 H240 V618" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,707 V731" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,820 V844" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,933 V957" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1046 V1094" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1183 V1239" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1328 V1360" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1449 V1473" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1559 V1583" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M86.6667,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="contigs"/>
+<path d="M240,112 V123 H7 V293.5 H16" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-late-input="depth"/>
+<path d="M393.333,112 V126 H10 V293.5 H16" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-late-input="bams"/>
+<rect x="34" y="1072" width="209.234" height="16" fill="#edf2f3"/>
+<path d="M27,1077 A6,6 0 1,0 28,1082 M27,1077 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="1083.96" font-size="11" fill="#56657a">Recheck halves; queue below 20,000</text>
+<rect x="34" y="1217" width="84.08" height="16" fill="#edf2f3"/>
+<path d="M27,1222 A6,6 0 1,0 28,1227 M27,1222 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="1228.96" font-size="11" fill="#56657a">Up to 2 rounds</text>
+<g data-stage="encode">
+<rect x="16" y="136" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="155.96" font-size="11" fill="#56657a" font-weight="600">Composition features</text>
+<text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Encode sequence composition</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">Build 283 features: 136 canonical four-mer frequencies, two- and</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">four-mer residuals, and GC; sample windows.</text>
+</g>
+<g data-stage="links">
+<rect x="16" y="249" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="261" width="8" height="8" transform="rotate(45 32 265)" fill="#D55E00"/>
+<text x="40" y="268.96" font-size="11" fill="#56657a" font-weight="600">Auxiliary evidence</text>
+<text x="28" y="291.04" font-size="14" fill="#202c3a" font-weight="600">Collect physical links</text>
+<text x="28" y="311.32" font-size="12" fill="#56657a">Match 29–180 bp contig ends; read depths and manifest; count end</text>
+<text x="28" y="326.32" font-size="12" fill="#56657a">pairs with MAPQ ≥20 if BAMs exist.</text>
+</g>
+<g data-stage="covariance">
+<rect x="16" y="362" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="374" width="8" height="8" transform="rotate(45 32 378)" fill="#D55E00"/>
+<text x="40" y="381.96" font-size="11" fill="#56657a" font-weight="600">Noise model · If ≥25 pairs</text>
+<text x="28" y="404.04" font-size="14" fill="#202c3a" font-weight="600">Estimate sequence noise</text>
+<text x="28" y="424.32" font-size="12" fill="#56657a">Fit and regularise covariance of</text>
+<text x="28" y="439.32" font-size="12" fill="#56657a">adjacent 5 kb window</text>
+<text x="28" y="454.32" font-size="12" fill="#56657a">differences.</text>
+</g>
+<g data-stage="coverage">
+<rect x="248" y="362" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="260" y="381.96" font-size="11" fill="#56657a" font-weight="600">Coverage features</text>
+<text x="260" y="404.04" font-size="14" fill="#202c3a" font-weight="600">Encode sample depth</text>
+<text x="260" y="424.32" font-size="12" fill="#56657a">Use raw mean depths; add</text>
+<text x="260" y="439.32" font-size="12" fill="#56657a">square-root profiles if ≥2</text>
+<text x="260" y="454.32" font-size="12" fill="#56657a">samples.</text>
+</g>
+<g data-stage="project">
+<rect x="16" y="490" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="502" width="8" height="8" transform="rotate(45 32 506)" fill="#D55E00"/>
+<text x="40" y="509.96" font-size="11" fill="#56657a" font-weight="600">Composition features · If ≥25</text>
+<text x="28" y="532.04" font-size="14" fill="#202c3a" font-weight="600">Whiten and project</text>
+<text x="28" y="552.32" font-size="12" fill="#56657a">With ≥25 window pairs, whiten</text>
+<text x="28" y="567.32" font-size="12" fill="#56657a">and retain 8–72 weighted axes.</text>
+</g>
+<g data-stage="pca">
+<rect x="248" y="490" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="260" y="509.96" font-size="11" fill="#56657a" font-weight="600">Composition features · If &lt;25</text>
+<text x="260" y="532.04" font-size="14" fill="#202c3a" font-weight="600">Use PCA fallback</text>
+<text x="260" y="552.32" font-size="12" fill="#56657a">With &lt;25 pairs, use 28 axes of</text>
+<text x="260" y="567.32" font-size="12" fill="#56657a">length-weighted total</text>
+<text x="260" y="582.32" font-size="12" fill="#56657a">covariance.</text>
+</g>
+<g data-stage="variance">
+<rect x="16" y="618" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="630" width="8" height="8" transform="rotate(45 32 634)" fill="#D55E00"/>
+<text x="40" y="637.96" font-size="11" fill="#56657a" font-weight="600">Noise model</text>
+<text x="28" y="660.04" font-size="14" fill="#202c3a" font-weight="600">Calibrate feature uncertainty</text>
+<text x="28" y="680.32" font-size="12" fill="#56657a">Fit length-based composition noise from window pairs, with defaults;</text>
+<text x="28" y="695.32" font-size="12" fill="#56657a">add depth sampling error and floors.</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="731" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="743" width="8" height="8" transform="rotate(45 32 747)" fill="#D55E00"/>
+<text x="40" y="750.96" font-size="11" fill="#56657a" font-weight="600">Distance · Graph construction</text>
+<text x="28" y="773.04" font-size="14" fill="#202c3a" font-weight="600">Build the seed graph</text>
+<text x="28" y="793.32" font-size="12" fill="#56657a">Seeds ≥2 kb (1 kb/500 bp fallback); 36 noise-weighted neighbours,</text>
+<text x="28" y="808.32" font-size="12" fill="#56657a">Jaccard weighting and physical links.</text>
+</g>
+<g data-stage="communities">
+<rect x="16" y="844" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="856" width="8" height="8" transform="rotate(45 32 860)" fill="#D55E00"/>
+<text x="40" y="863.96" font-size="11" fill="#56657a" font-weight="600">Clustering core</text>
+<text x="28" y="886.04" font-size="14" fill="#202c3a" font-weight="600">Find graph communities</text>
+<text x="28" y="906.32" font-size="12" fill="#56657a">Optimise modularity by local moves, connectivity refinement and</text>
+<text x="28" y="921.32" font-size="12" fill="#56657a">aggregation, for up to 12 levels.</text>
+</g>
+<g data-stage="merge">
+<rect x="16" y="957" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="969" width="8" height="8" transform="rotate(45 32 973)" fill="#D55E00"/>
+<text x="40" y="976.96" font-size="11" fill="#56657a" font-weight="600">Auxiliary evidence · Noise model</text>
+<text x="28" y="999.04" font-size="14" fill="#202c3a" font-weight="600">Merge compatible groups</text>
+<text x="28" y="1019.32" font-size="12" fill="#56657a">Gate graph-linked merges by pooled composition and depth for 10</text>
+<text x="28" y="1034.32" font-size="12" fill="#56657a">rounds; consolidate mutual best pairs for 5.</text>
+</g>
+<g data-stage="split">
+<rect x="16" y="1094" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1106" width="8" height="8" transform="rotate(45 32 1110)" fill="#D55E00"/>
+<text x="40" y="1113.96" font-size="11" fill="#56657a" font-weight="600">Coverage features · Refinement · If big</text>
+<text x="28" y="1136.04" font-size="14" fill="#202c3a" font-weight="600">Test large bins for splits</text>
+<text x="28" y="1156.32" font-size="12" fill="#56657a">At ≥750 kb and ≥6 contigs, test joint, half-sequence then depth</text>
+<text x="28" y="1171.32" font-size="12" fill="#56657a">two-means; require separation and graph gates.</text>
+</g>
+<g data-stage="vote">
+<rect x="16" y="1239" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1258.96" font-size="11" fill="#56657a" font-weight="600">Refinement</text>
+<text x="28" y="1281.04" font-size="14" fill="#202c3a" font-weight="600">Recruit by physical links</text>
+<text x="28" y="1301.32" font-size="12" fill="#56657a">Keep ≥60 kb candidates, with fallback; recruit unassigned ≥1 kb</text>
+<text x="28" y="1316.32" font-size="12" fill="#56657a">contigs at ≥88 % link vote, with depth gates.</text>
+</g>
+<g data-stage="recruit">
+<rect x="16" y="1360" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1379.96" font-size="11" fill="#56657a" font-weight="600">Noise model · Refinement</text>
+<text x="28" y="1402.04" font-size="14" fill="#202c3a" font-weight="600">Assign remaining contigs</text>
+<text x="28" y="1422.32" font-size="12" fill="#56657a">Score ≥1 kb contigs against bin centroids; require distance gates and</text>
+<text x="28" y="1437.32" font-size="12" fill="#56657a">a gap of 1.35 below 2 kb, else 0.95.</text>
+</g>
+<g data-stage="output">
+<rect x="16" y="1473" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1494.04" font-size="14" fill="#202c3a" font-weight="600">Filter bins and write labels</text>
+<text x="28" y="1514.32" font-size="12" fill="#56657a">Filter by size (220 kb; lower below 800 kb) and coherence; keep the</text>
+<text x="28" y="1529.32" font-size="12" fill="#56657a">largest if none pass; write labels.</text>
+<text x="28" y="1543.96" font-size="11" fill="#56657a">Drops: unassigned contigs; rejected bins</text>
+</g>
+<g data-input="contigs">
+<rect x="16" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="86.6667" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="86.6667" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g data-input="depth">
+<rect x="169.333" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Depth table</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">means, variances</text>
+</g>
+<g data-input="bams">
+<rect x="322.667" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="393.333" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">BAM manifest</text>
+<text x="393.333" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">BAM paths or -</text>
+</g>
+<g>
+<rect x="16" y="1583" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1603.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Bin labels</text>
+<text x="240" y="1620.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: contig and bin</text>
+</g>
+<rect x="16" y="1649" width="8" height="8" transform="rotate(45 20 1653)" fill="#D55E00"/>
+<text x="30" y="1656.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

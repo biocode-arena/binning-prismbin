@@ -1,0 +1,28 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 14,
+  "flow_stage_titles": [
+    "Encode sequence composition",
+    "Collect physical links",
+    "Estimate sequence noise",
+    "Encode sample depth",
+    "Whiten and project",
+    "Use PCA fallback",
+    "Calibrate feature uncertainty",
+    "Build the seed graph",
+    "Find graph communities",
+    "Merge compatible groups",
+    "Test large bins for splits",
+    "Recruit by physical links",
+    "Assign remaining contigs",
+    "Filter bins and write labels"
+  ],
+  "tool": "PrismBin",
+  "category": "binning",
+  "ontology_task": "binning-v2",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 43,
+  "tool_method_count": 21,
+  "ontology_outside_count": 8,
+  "ontology_alt": "PrismBin ranks 5 of 24 in binning (Combined 64.1, SOTA baseline 62.0). It uses 21 ontology methods; 8 are outside the reference library (5 textbook, 1 none recorded, 1 published in field, 1 related in field)."
+}
